@@ -124,8 +124,8 @@ class PIIVault:
         if not pii_result.entities:
             return text, self
 
-        # Sort entities by span start descending so substitutions don't shift offsets
-        entities = sorted(pii_result.entities, key=lambda e: e.start, reverse=True)
+        # Process entities in the order they appear in the text
+        entities = sorted(pii_result.entities, key=lambda e: e.start)
 
         result = text
         for entity in entities:
@@ -168,6 +168,10 @@ class PIIVault:
         """Return all stored vault entries (for audit / logging)."""
         return list(self._store.values())
 
+    def remove(self, token: str) -> bool:
+        """Remove a single token from the vault. Returns True if it existed."""
+        return self._store.pop(token, None) is not None
+
     def clear(self) -> None:
         """Wipe the vault - call after the session is complete."""
         self._store.clear()
@@ -193,7 +197,7 @@ class PIIVault:
                 "Call vault.clear() between sessions or increase max_entries."
             )
 
-        hex_id = secrets.token_hex(16)  # 32 hex chars = 128 bits
+        hex_id = secrets.token_hex(4)  # shorter tokens = fewer LLM tokens
         token_str = f"{{{{pii:{label.lower()}:{hex_id}}}}}"
         entry = VaultEntry(token=token_str, label=label, original=original)
         self._store[token_str] = entry
