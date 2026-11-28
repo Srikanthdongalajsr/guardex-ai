@@ -64,6 +64,24 @@ For full S1-S14 safety classification, run LlamaGuard through Ollama (see the no
 
 ---
 
+### Keep PII private with PIIVault
+
+```python
+from guardex import Guard, PIIVault
+
+guard = Guard()
+vault = PIIVault()
+
+text = "Email me at jane@example.com"
+pii = guard.pii_scan(text)
+
+vaulted = vault.vault_text(text, pii)
+reply = llm.invoke(vaulted)
+print(vault.unmask(reply))
+```
+
+---
+
 ## Async
 
 ```python
