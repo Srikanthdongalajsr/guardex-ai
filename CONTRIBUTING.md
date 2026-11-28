@@ -2,6 +2,8 @@
 
 Thank you for considering contributing to GuardEx! This document provides guidelines for contributing to the project.
 
+_We welcome contributions from the community._
+
 ## Getting Started
 
 ### Prerequisites
